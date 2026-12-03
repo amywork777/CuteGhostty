@@ -50,7 +50,7 @@ class BuildTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.repo = self.root / 'repo'
         self.repo.mkdir()
         shutil.copy2(ROOT / 'build.sh', self.repo)
@@ -146,6 +146,17 @@ class BuildTests(unittest.TestCase):
     def test_source_cannot_be_the_output(self):
         shutil.copytree(self.source, self.output)
         self.source = self.output
+        result = self.run_build()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('source app cannot be the build output', result.stdout)
+        self.assertTrue((self.source / 'Contents/MacOS/ghostty').exists())
+
+    def test_symlinked_repo_rejects_self_input(self):
+        shutil.copytree(self.source, self.output)
+        alias = self.root / 'repo-alias'
+        alias.symlink_to(self.repo, target_is_directory=True)
+        self.repo = alias
+        self.source = alias / 'Cute Ghostty.app'
         result = self.run_build()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('source app cannot be the build output', result.stdout)

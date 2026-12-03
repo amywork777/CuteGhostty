@@ -23,7 +23,7 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -P)"
 ASSETS_DIR="$SCRIPT_DIR/assets"
 
 if [ $# -lt 1 ]; then
